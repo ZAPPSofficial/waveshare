@@ -154,3 +154,43 @@
     color: var(--color-foreground);
   }
 }
+
+/* Waveshare look */
+.ws{--bg:#f6f5f9;--card:#fff;--tx:#1b1a22;--mut:#6d6a7c;--ac:#6c4cf5;--bd:#e3e0ee;min-height:100vh;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:90px}
+@media (prefers-color-scheme:dark){.ws{--bg:#121018;--card:#1c1926;--tx:#f1eff8;--mut:#9b97b0;--ac:#8f78ff;--bd:#2d2940;color-scheme:dark}}
+.ws header{display:flex;align-items:center;gap:12px;padding:14px 16px;position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap}
+.ws h1{font-size:20px;margin:0;flex:1;cursor:pointer;font-weight:700}.ws h1 span{color:var(--ac)}
+.ws nav{display:flex;gap:6px;flex-wrap:wrap}
+.ws button,.ws .btn{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:20px;padding:8px 14px;font:inherit;cursor:pointer}
+.ws button.p{background:var(--ac);color:#fff;border-color:var(--ac)}.ws button.on{border-color:var(--ac);color:var(--ac)}
+.ws button:disabled{opacity:.6}
+.ws button.link{background:none;border:0;padding:0;color:var(--ac);text-decoration:underline}
+.ws main{max-width:860px;margin:0 auto;padding:0 16px 24px}
+.ws h2{font-size:17px;margin:22px 0 10px;font-weight:700}
+.ws .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.ws .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;text-align:center;cursor:pointer}
+.ws .av{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--bd);display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--mut)}
+.ws .sq{border-radius:10px}.ws .card b{display:block;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws .mut{color:var(--mut);font-size:13px}
+.ws .ws-row{display:flex;align-items:center;gap:12px;padding:8px;border-radius:10px;cursor:pointer}.ws .ws-row:hover{background:var(--card)}
+.ws .ws-row .t{width:46px;height:46px;border-radius:8px;object-fit:cover;background:var(--bd);flex:none;display:flex;align-items:center;justify-content:center}
+.ws .ws-row .i{flex:1;min-width:0}.ws .ws-row .i div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws .hero{display:flex;gap:16px;align-items:center;margin:8px 0}.ws .hero .av{width:96px;flex:none}
+.ws form{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;display:grid;gap:10px;margin-bottom:16px}
+.ws label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.ws input,.ws textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px}
+.ws select{font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px}
+.ws #q{font-size:16px;margin-bottom:6px}
+.ws #bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:10px 14px;align-items:center;gap:12px;z-index:9}
+.ws #np{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;text-decoration:underline}
+.ws .note{background:var(--card);border:1px dashed var(--bd);border-radius:12px;padding:14px;color:var(--mut)}
+.ws .ib{background:none;border:0;font-size:20px;padding:4px 8px;color:var(--ac)}
+.ws #nowp{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;gap:12px;padding:14px 20px;overflow:hidden}
+.ws #nowp .big{flex:none;width:min(55vw,280px);aspect-ratio:1;margin:0 auto;border-radius:16px;background:var(--bd);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:80px;color:var(--mut)}
+.ws #nowp .big img{width:100%;height:100%;object-fit:cover}
+.ws .ti{display:flex;align-items:center;justify-content:space-between}
+.ws .ctl{display:flex;justify-content:center;gap:16px}.ws #seek{width:100%;padding:0}
+.ws #lyr{flex:1;overflow:auto;text-align:center;font-size:18px;padding:8px 0}
+.ws #lyr p{margin:8px 0;color:var(--mut);transition:.2s}.ws #lyr p.cur{color:var(--tx);font-weight:700;font-size:21px}
+.ws video.hid{position:fixed;left:-9999px;width:2px;height:2px;opacity:0;pointer-events:none}
+.ws video.vid{position:fixed;z-index:21;object-fit:contain;background:#000;border-radius:16px}

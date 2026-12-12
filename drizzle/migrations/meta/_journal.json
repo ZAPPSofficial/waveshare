@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797063784098,
+      "tag": "0000_waveshare_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797063797378,
+      "tag": "0001_media_read",
+      "breakpoints": true
+    }
+  ]
+}

@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Waveshare UI lives in src/components/Waveshare.tsx as one client component reading Lovable Cloud directly (RLS enforces ownership). Why: mirrors the original single-page app.
+- Media files are in the private `media` bucket (public buckets blocked by workspace); tables store storage paths, resolved to signed URLs on load.
+- Upload type detection (audio vs video) lives in src/lib/media.ts with tests in src/test/media.test.ts.
