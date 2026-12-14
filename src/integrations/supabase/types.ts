@@ -113,6 +113,33 @@ export type Database = {
         }
         Relationships: []
       }
+      song_downloaders: {
+        Row: {
+          created_at: string
+          song_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          song_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          song_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "song_downloaders_song_id_fkey"
+            columns: ["song_id"]
+            isOneToOne: false
+            referencedRelation: "songs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       songs: {
         Row: {
           album: string
@@ -120,6 +147,7 @@ export type Database = {
           audio_url: string | null
           cover_url: string | null
           created_at: string
+          download_mode: string
           id: string
           lrc: string
           owner_id: string
@@ -133,6 +161,7 @@ export type Database = {
           audio_url?: string | null
           cover_url?: string | null
           created_at?: string
+          download_mode?: string
           id?: string
           lrc?: string
           owner_id: string
@@ -145,6 +174,7 @@ export type Database = {
           audio_url?: string | null
           cover_url?: string | null
           created_at?: string
+          download_mode?: string
           id?: string
           lrc?: string
           owner_id?: string

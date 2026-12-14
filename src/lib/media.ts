@@ -18,3 +18,13 @@ export function parseLrc(t: string): { t: number; x: string }[] {
   }
   return o.sort((a, b) => a.t - b.t);
 }
+
+export type DownloadMode = "off" | "everyone" | "signed_in" | "selected";
+/** Who may download a song: the owner always; others per the song's setting. */
+export function canDownload(s: { owner_id: string; download_mode: string }, uid: string | null, chosen: boolean): boolean {
+  if (uid && uid === s.owner_id) return true;
+  if (s.download_mode === "everyone") return true;
+  if (s.download_mode === "signed_in") return !!uid;
+  if (s.download_mode === "selected") return !!uid && chosen;
+  return false;
+}
