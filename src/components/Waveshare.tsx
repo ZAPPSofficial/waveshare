@@ -242,7 +242,8 @@ export default function Waveshare() {
       const m = d.get("media");
       if (!(m instanceof File) || !m.size) throw new Error("Choose a song or music video file.");
       const k = mediaKind(m.name, m.type);
-      if (!k.ok) throw new Error("That file type isn't supported. Use .mp3, .m4a, .wav, .ogg, .flac, .mp4 or .webm.");
+      if (!k.ok) throw new Error("That file type isn't supported. Use .mp3, .m4a, .wav, .ogg, .flac, .mp4, .webm or .mov.");
+      if (m.size > 500 * 1024 * 1024) throw new Error("That file is over 500 MB. Please use a smaller file.");
       const mid = await up(m), cv = await up(d.get("cover")), lf = d.get("lrc");
       const lrc = lf instanceof File && lf.size ? (await lf.text()).slice(0, 60000) : "";
       const { error } = await supabase.from("songs").insert({ title: String(d.get("title")).trim(), album: String(d.get("album")).trim(), artist_id: me!.id, owner_id: uid!, audio_url: k.video ? null : mid, video_url: k.video ? mid : null, cover_url: cv, lrc });
@@ -261,7 +262,7 @@ export default function Waveshare() {
         <button className="p" disabled={busy}>{busy ? "Working…" : me ? "Save artist" : "Create artist"}</button></form>
       {me && <><h2>Upload a song as {me.name}</h2><form onSubmit={saveSong}><label>Title<input name="title" required maxLength={80} /></label>
         <label>Album (optional, same name groups songs)<input name="album" maxLength={80} list="myAlb" /></label><datalist id="myAlb">{albumsOf(mySongs).map((a) => <option key={a.name} value={a.name} />)}</datalist>
-        <label>Song or music video (.mp3, .m4a, .wav, .ogg, .flac, .mp4, .webm)<input name="media" type="file" accept="audio/*,video/mp4,video/webm,.mp3,.m4a,.wav,.ogg,.oga,.flac,.aac,.opus,.mp4,.webm" required /></label>
+        <label>Song or music video (.mp3, .m4a, .wav, .ogg, .flac, .mp4, .webm, .mov — up to 500 MB)<input name="media" type="file" accept="audio/*,video/*,.mov,.mp3,.m4a,.wav,.ogg,.oga,.flac,.aac,.opus,.mp4,.webm" required /></label>
         <label>Cover art (optional)<input name="cover" type="file" accept="image/*" /></label><label>Lyrics .lrc file (optional)<input name="lrc" type="file" accept=".lrc,.txt" /></label>
         <button className="p" disabled={busy}>{busy ? "Working…" : "Upload"}</button></form>
         <h2>Your songs</h2>{mySongs.length ? mySongs.map((s) => <div key={s.id} className="ws-row">{s.cover_url ? <img className="t" src={url(s.cover_url)} alt="" /> : <div className="t">♪</div>}

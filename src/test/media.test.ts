@@ -8,6 +8,7 @@ describe("mediaKind", () => {
   it("treats mp4/webm as video", () => {
     expect(mediaKind("a.mp4", "video/mp4").video).toBe(true);
     expect(mediaKind("a.webm", "").video).toBe(true);
+    expect(mediaKind("a.mov", "").video).toBe(true);
   });
   it("rejects other files", () => expect(mediaKind("a.pdf", "application/pdf").ok).toBe(false));
 });
