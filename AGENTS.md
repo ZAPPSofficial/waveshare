@@ -33,3 +33,4 @@ use the editor.
 - Waveshare UI lives in src/components/Waveshare.tsx as one client component reading Lovable Cloud directly (RLS enforces ownership). Why: mirrors the original single-page app.
 - Media files are in the private `media` bucket (public buckets blocked by workspace); tables store storage paths, resolved to signed URLs on load.
 - Upload type detection (audio vs video) lives in src/lib/media.ts with tests in src/test/media.test.ts.
+- Download permission logic lives in canDownload (src/lib/media.ts, tested); chosen downloaders are in song_downloaders. Why: one rule shared by song rows, album and player. Note files are streamed via signed URLs, so download limits are a UI gate, not hard protection.
