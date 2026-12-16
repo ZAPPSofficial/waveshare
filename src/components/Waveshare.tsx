@@ -2,12 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import AdminPanel from "@/components/AdminPanel";
+import { useQuery } from "@tanstack/react-query";
+import { suspensionActive } from "@/lib/admin";
 import { parseLrc, mediaKind, canDownload } from "@/lib/media";
 
 type Artist = { id: string; owner_id: string; name: string; bio: string; avatar_url: string | null };
 type Song = { id: string; owner_id: string; artist_id: string; title: string; album: string; audio_url: string | null; video_url: string | null; cover_url: string | null; lrc: string; created_at: string; download_mode: string };
 type Playlist = { id: string; name: string; song_ids: string[] };
-type View = { n: "home" } | { n: "search" } | { n: "lib" } | { n: "me" } | { n: "artist"; id: string } | { n: "album"; key: string } | { n: "pl"; id: string };
+type View = { n: "admin" } | { n: "home" } | { n: "search" } | { n: "lib" } | { n: "me" } | { n: "artist"; id: string } | { n: "album"; key: string } | { n: "pl"; id: string };
 type Album = { name: string; artistId: string; cover: string | null; songs: Song[] };
 
 function albumsOf(list: Song[]): Album[] {
@@ -54,6 +57,17 @@ export default function Waveshare() {
   const [useVid, setUseVid] = useState(true);
   const au = useRef<HTMLVideoElement>(null);
   const uid = session?.user.id ?? null;
+  const access = useQuery({ queryKey: ["waveshare-access",uid], enabled: !!uid, refetchInterval: 60000, queryFn: async () => {
+    const [role, suspension] = await Promise.all([
+      supabase.rpc("has_role", { _user_id: uid!, _role: "admin" }),
+      supabase.from("suspensions").select("until,reason").eq("user_id",uid!).maybeSingle(),
+    ]);
+    if (role.error || suspension.error) throw new Error("Could not check account access");
+    return { admin: role.data === true, suspension: suspension.data };
+  }});
+  const isAdmin = !!uid && access.data?.admin === true;
+  const suspended = !!uid && !isAdmin && suspensionActive(access.data?.suspension?.until ?? null);
+
 
   const url = (p: string | null) => (p ? urls[p] ?? "" : "");
   const artistName = (id: string) => artists.find((a) => a.id === id)?.name ?? "Unknown artist";
@@ -176,6 +190,7 @@ export default function Waveshare() {
   const Back = () => <button onClick={() => go({ n: "home" })}>← Back</button>;
 
   function Body() {
+    if (view.n === "admin") return isAdmin && uid ? <AdminPanel uid={uid} onChanged={loadPublic} /> : <div className="note">Admin access required. Sign in with an account assigned the admin role.</div>;
     if (!ready) return <div className="note">Loading music…</div>;
     if (view.n === "artist") {
       const a = artists.find((x) => x.id === view.id); if (!a) return null;
@@ -260,6 +275,7 @@ export default function Waveshare() {
           <button className="p" disabled={busy}>{busy ? "Working…" : mode === "in" ? "Log in" : "Sign up"}</button>
           <button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")}>{mode === "in" ? "No account? Sign up" : "Have an account? Log in"}</button></form></>;
     }
+    if (suspended) return <><h2>Account suspended</h2><div className="note">Your account is suspended until {new Date(access.data!.suspension!.until).toLocaleString()}. {access.data?.suspension?.reason}<p>You can still listen. Uploads and account changes are unavailable until the suspension ends.</p></div><button onClick={() => void supabase.auth.signOut()}>Log out</button></>;
     if (acct === undefined) return <div className="note">Loading…</div>;
     if (!acct) {
       const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -322,6 +338,7 @@ export default function Waveshare() {
     return <>
       <div className="mut">Signed in as <b>{acct.name}</b> · <button className="link" onClick={() => void signOut()}>Log out</button></div>
       {msg && <div className="note" style={{ margin: "12px 0" }}>{msg}</div>}
+      {isAdmin && <p><button className="p" onClick={() => go({ n: "admin" })}>Open admin panel</button></p>}
       <h2>Your artists</h2><select aria-label="Your artists" value={sel} onChange={(e) => setSelA(e.target.value)}>{myA.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}<option value="new">＋ New artist</option></select>
       <h2>{me ? "Edit artist" : "New artist"}</h2>
       <form key={sel} onSubmit={saveArtist}><label>Artist name<input name="name" required maxLength={60} defaultValue={me?.name ?? ""} /></label>
@@ -369,8 +386,9 @@ export default function Waveshare() {
   return <div className="ws">
     <header><h1 onClick={() => go({ n: "home" })}>Wave<span>share</span></h1><nav>
       {(["home", "search", "lib", "me"] as const).map((n) => <button key={n} className={grp === n ? "on" : ""} onClick={() => go({ n })}>{{ home: "Discover", search: "Search", lib: "Library", me: "Account" }[n]}</button>)}
+      {isAdmin && <button className={view.n === "admin" ? "on" : ""} onClick={() => go({ n: "admin" })}>Admin</button>}
     </nav></header>
-    <main>{view.n === "search" && <input id="q" type="search" placeholder="Search songs, artists, albums" aria-label="Search" style={{ width: "100%" }} autoFocus value={q} onChange={(e) => setQ(e.target.value)} />}{Body()}</main>
+    <main>{suspended && view.n !== "me" && <div className="note">Your account is suspended until {new Date(access.data!.suspension!.until).toLocaleString()}. Listening is still available.</div>}{view.n === "search" && <input id="q" type="search" placeholder="Search songs, artists, albums" aria-label="Search" style={{ width: "100%" }} autoFocus value={q} onChange={(e) => setQ(e.target.value)} />}{Body()}</main>
     <div id="bar" style={{ display: song ? "flex" : "none" }}><div id="np" onClick={() => setNowOpen(true)}>{song ? song.title + " – " + artistName(song.artist_id) : ""}</div><button className="ib" aria-label={paused ? "Play" : "Pause"} onClick={pp}>{paused ? "▶" : "⏸"}</button></div>
     {song && nowOpen && <div id="nowp">
       <div><button onClick={() => setNowOpen(false)}>⌄ Close</button></div>

@@ -29,6 +29,20 @@
       "when": 1797316541013,
       "tag": "0003_admin_roles_suspensions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797402540349,
+      "tag": "0004_complete_admin_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797402572600,
+      "tag": "0005_admin_catalog_helpers",
+      "breakpoints": true
     }
   ]
 }

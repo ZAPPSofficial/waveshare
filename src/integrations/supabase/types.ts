@@ -237,6 +237,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_albums: {
+        Args: { page_offset?: number; search_text?: string }
+        Returns: {
+          album: string
+          artist_id: string
+          song_count: number
+        }[]
+      }
+      admin_delete_account_data: {
+        Args: { target: string }
+        Returns: undefined
+      }
+      admin_delete_music: { Args: { song_ids: string[] }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
