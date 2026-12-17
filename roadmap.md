@@ -1,5 +1,5 @@
 # Current work
-- [ ] Finish admin panel: songs, lyrics, videos, albums, artists, accounts, playlists.
-- [ ] Secure suspension and deletion rules and test them.
-- [ ] Check admin and non-admin screens, save changes.
-- [ ] Owner assigns their own admin role in Lovable Cloud.
+- [x] Finish admin panel: songs, lyrics, videos, albums, artists, accounts, playlists.
+- [x] Secure suspension and deletion rules and test them.
+- [x] Check admin and non-admin screens, save changes.
+- [x] Owner’s manually assigned admin role confirmed for ZACK in Lovable Cloud.

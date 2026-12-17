@@ -163,6 +163,7 @@ export default function Waveshare() {
   }
 
   async function toggleLike(id: string) {
+    if (suspended) { setMsg("Your account is suspended. You can still listen."); setNowOpen(false); setView({ n: "me" }); return; }
     if (!uid || !acct) { setMsg("Create an account to like songs."); setNowOpen(false); setView({ n: "me" }); return; }
     const n = new Set(likes);
     if (n.has(id)) { n.delete(id); setLikes(n); await supabase.from("likes").delete().eq("user_id", uid).eq("song_id", id); }
@@ -170,7 +171,7 @@ export default function Waveshare() {
   }
 
   const go = (v: View) => { setView(v); if (v.n === "me") setMsg(""); scrollTo(0, 0); };
-  const grp = view.n === "me" ? "me" : view.n === "search" ? "search" : view.n === "lib" || view.n === "pl" ? "lib" : "home";
+  const grp = view.n === "admin" ? "admin" : view.n === "me" ? "me" : view.n === "search" ? "search" : view.n === "lib" || view.n === "pl" ? "lib" : "home";
 
   const songRow = (s: Song, list: string) => (
     <div key={s.id} className="ws-row" onClick={() => play(s.id, list)}>
@@ -240,6 +241,7 @@ export default function Waveshare() {
   }
 
   function Library() {
+    if (suspended) return <div className="note">Your account is suspended. You can still listen, but cannot change your library.</div>;
     if (!uid || !acct) return <div className="note">Create an account (Account tab) to like songs and make playlists.</div>;
     const liked = songs.filter((x) => likes.has(x.id));
     const create = async (e: FormEvent<HTMLFormElement>) => {

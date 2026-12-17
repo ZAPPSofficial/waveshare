@@ -34,3 +34,5 @@ use the editor.
 - Media files are in the private `media` bucket (public buckets blocked by workspace); tables store storage paths, resolved to signed URLs on load.
 - Upload type detection (audio vs video) lives in src/lib/media.ts with tests in src/test/media.test.ts.
 - Download permission logic lives in canDownload (src/lib/media.ts, tested); chosen downloaders are in song_downloaders. Why: one rule shared by song rows, album and player. Note files are streamed via signed URLs, so download limits are a UI gate, not hard protection.
+
+- Admin UI lives in src/components/AdminPanel.tsx, opened by Waveshare; sensitive Auth operations live in src/lib/admin.functions.ts and verify the authenticated caller with requireAdminRole before using the managed privileged client. Why: separate administration from the player and keep privilege enforcement server-side.

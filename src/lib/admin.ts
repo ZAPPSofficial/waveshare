@@ -6,3 +6,9 @@ export function suspensionUntil(days: number, now = Date.now()): string {
 export function suspensionActive(until: string | null, now = Date.now()): boolean {
   return !!until && Date.parse(until) > now;
 }
+
+/** Check the authenticated caller through the database, never through a UI flag. */
+export async function requireAdminRole(client: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => PromiseLike<{ data: boolean | null; error?: unknown }> }, userId: string) {
+  const { data, error } = await client.rpc("has_role", { _user_id: userId, _role: "admin" });
+  if (error || data !== true) throw new Error("Admins only");
+}

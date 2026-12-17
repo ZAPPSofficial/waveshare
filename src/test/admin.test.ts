@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { suspensionUntil, suspensionActive } from "@/lib/admin";
+import { suspensionUntil, suspensionActive, requireAdminRole } from "@/lib/admin";
 describe("admin suspension duration", () => {
   const now = Date.parse("2026-12-15T06:34:00Z");
   it("lasts exactly the admin-chosen number of days", () => {
@@ -11,5 +11,17 @@ describe("admin suspension duration", () => {
     expect(suspensionActive("2026-12-15T06:34:01Z",now)).toBe(true);
     expect(suspensionActive("2026-12-15T06:34:00Z",now)).toBe(false);
     expect(suspensionActive(null,now)).toBe(false);
+  });
+});
+
+describe("admin role enforcement", () => {
+  it("refuses a non-admin or failed role lookup", async () => {
+    await expect(requireAdminRole({rpc: async () => ({data:false})},"caller")).rejects.toThrow("Admins only");
+    await expect(requireAdminRole({rpc: async () => ({data:true,error:new Error("failed")})},"caller")).rejects.toThrow("Admins only");
+  });
+  it("asks the database for the authenticated caller's admin role", async () => {
+    const calls: unknown[] = [];
+    await requireAdminRole({rpc: async (name,args) => {calls.push([name,args]);return {data:true};}},"verified-caller");
+    expect(calls).toEqual([["has_role",{_user_id:"verified-caller",_role:"admin"}]]);
   });
 });
