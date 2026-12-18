@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Waveshare" },
+      { title: "waveshare.lovable.app" },
       { name: "description", content: "A music sharing app for artists and listeners." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Waveshare" },
+      { property: "og:title", content: "waveshare.lovable.app" },
       { property: "og:description", content: "A music sharing app for artists and listeners." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

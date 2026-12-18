@@ -382,6 +382,20 @@ export default function Waveshare() {
   });
 
   const isVid = !!song?.video_url && (useVid || !song.audio_url) && nowOpen;
+  async function fullscreenVideo() {
+    const el = au.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (!el) return;
+    try {
+      if (el.requestFullscreen) await el.requestFullscreen();
+      else if (el.webkitEnterFullscreen) el.webkitEnterFullscreen();
+      else throw new Error("Fullscreen unavailable");
+    } catch {
+      if (el.webkitEnterFullscreen) {
+        try { el.webkitEnterFullscreen(); return; } catch { /* Show the player message below. */ }
+      }
+      setMsg("Fullscreen is not available in this browser. Try opening Waveshare in Safari or Chrome.");
+    }
+  }
   const pp = () => { const el = au.current; if (!el) return; if (el.paused) void el.play(); else el.pause(); };
   const step = (d: number) => { if (queue[cur + d]) setCur(cur + d); };
 
@@ -396,13 +410,15 @@ export default function Waveshare() {
       <div><button onClick={() => setNowOpen(false)}>⌄ Close</button></div>
       {song.video_url && song.audio_url && <div className="ctl"><button className={useVid ? "" : "p"} onClick={() => setUseVid(false)}>♪ Audio</button><button className={useVid ? "p" : ""} onClick={() => setUseVid(true)}>🎬 Music video</button></div>}
       <div className="big" style={isVid ? { aspectRatio: "16/9", width: "min(90vw,520px)" } : undefined}>{!isVid && (song.cover_url ? <img src={url(song.cover_url)} alt="" /> : "♪")}<div id="vslot" /></div>
+      {isVid && <div className="ctl"><button onClick={() => void fullscreenVideo()}>⛶ Fullscreen</button></div>}
+      {isVid && msg.startsWith("Fullscreen") && <div role="status" className="note">{msg}</div>}
       <div className="ti"><div><b>{song.title}</b><div className="mut">{artistName(song.artist_id)}</div></div>{mayDl(song) && <button className="ib" aria-label="Download" onClick={() => void download(song)}>⬇</button>}<button className="ib" aria-label="Like" onClick={() => void toggleLike(song.id)}>{likes.has(song.id) ? "♥" : "♡"}</button></div>
       <input type="range" id="seek" aria-label="Seek" min={0} max={1000} value={dur ? (time / dur) * 1000 : 0} onChange={(e) => { const el = au.current; if (el && dur) el.currentTime = (+e.target.value / 1000) * dur; }} />
       <div className="ctl"><button aria-label="Previous" onClick={() => step(-1)}>⏮</button><button className="p" aria-label={paused ? "Play" : "Pause"} onClick={pp}>{paused ? "▶" : "⏸"}</button><button aria-label="Next" onClick={() => step(1)}>⏭</button></div>
       {uid && plists.length > 0 && <select aria-label="Add to playlist" value="" onChange={async (e) => { const p = plists.find((x) => x.id === e.target.value); if (!p || p.song_ids.includes(song.id)) return; const ids = [...p.song_ids, song.id]; await supabase.from("playlists").update({ song_ids: ids }).eq("id", p.id); setPlists(plists.map((x) => x.id === p.id ? { ...x, song_ids: ids } : x)); }}><option value="">Add to playlist…</option>{plists.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>}
       <div id="lyr" ref={lyrRef}>{lrcLines.length ? lrcLines.map((l, i) => <p key={i} className={i === li ? "cur" : ""}>{l.x || "♪"}</p>) : song.lrc ? song.lrc.split(/\r?\n/).map((l, i) => <p key={i}>{l}</p>) : <p>No lyrics for this song.</p>}</div>
     </div>}
-    <video ref={au} playsInline className={isVid ? "vid" : "hid"}
+    <video ref={au} playsInline controls={isVid} className={isVid ? "vid" : "hid"}
       onPlay={() => setPaused(false)} onPause={() => setPaused(true)}
       onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
       onEnded={() => step(1)} />

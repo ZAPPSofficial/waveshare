@@ -194,3 +194,4 @@
 .ws #lyr p{margin:8px 0;color:var(--mut);transition:.2s}.ws #lyr p.cur{color:var(--tx);font-weight:700;font-size:21px}
 .ws video.hid{position:fixed;left:-9999px;width:2px;height:2px;opacity:0;pointer-events:none}
 .ws video.vid{position:fixed;z-index:21;object-fit:contain;background:#000;border-radius:16px}
+.ws video.vid:fullscreen{inset:0!important;width:100%!important;height:100%!important;border-radius:0;object-fit:contain}
