@@ -23,6 +23,14 @@ export default function AdminPanel({ uid, onChanged }: { uid: string; onChanged:
   const [editing, setEditing] = useState<Item | null>(null);
   const [message, setMessage] = useState("");
   const [folder, setFolder] = useState("");
+  async function copyUserId(id: string) {
+    try {
+      await navigator.clipboard.writeText(id);
+      setMessage("User ID copied.");
+    } catch {
+      setMessage("Could not copy automatically. Select the user ID below and copy it manually.");
+    }
+  }
   const listUsers = useServerFn(adminListUsers);
   const deleteUser = useServerFn(adminDeleteUser);
   const role = useQuery({ queryKey: ["admin-role",uid], queryFn: async () => {
@@ -82,7 +90,11 @@ export default function AdminPanel({ uid, onChanged }: { uid: string; onChanged:
               {tab !== "files" && <button disabled={action.isPending} onClick={() => setEditing(editing===item?null:item)}>{editing===item?"Close editor":"Edit"}</button>}
               <button disabled={action.isPending || protectedUser} onClick={() => remove(item)}>Delete</button></>}
           </div>
-          <div className="mut" style={{fontSize:12}}>{"id" in item && item.id}{"owner_id" in item && ` · Owner: ${item.owner_id}`}{"song_count" in item && ` · ${item.song_count} songs`}{protectedUser && " · Admin (protected)"}</div>
+          {tab === "users" ? <div style={{marginTop:8}}>
+            <div className="mut">User ID: <code style={{userSelect:"text"}}>{(item as User).id}</code></div>
+            <button style={{marginTop:8}} aria-label={`Copy user ID for ${(item as User).email || (item as User).id}`} onClick={() => void copyUserId((item as User).id)}>Copy user ID</button>
+            {protectedUser && <div className="mut">Admin (protected)</div>}
+          </div> : <div className="mut" style={{fontSize:12}}>{"id" in item && item.id}{"owner_id" in item && ` · Owner: ${item.owner_id}`}{"song_count" in item && ` · ${item.song_count} songs`}</div>}
           {editing === item && <AdminEditor key={key} tab={tab} item={item} uid={uid} protectedUser={protectedUser} busy={action.isPending} execute={execute} />}
         </div>;
       })}

@@ -24,6 +24,20 @@ function open(){return render(<QueryClientProvider client={new QueryClient({defa
 afterEach(cleanup);
 beforeEach(()=>{m.admin=true;m.writes=[];m.list.mockResolvedValue([{id:"listener",email:"listener@example.test",admin:false,created_at:"2026-12-15",last_sign_in_at:null}]);m.remove.mockResolvedValue({ok:true,warning:""});m.remove.mockClear();});
 describe("admin panel",()=>{
+  it("copies the selected user's exact ID",async()=>{
+    const writeText=vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText}});
+    open();await screen.findByText("Test song");fireEvent.click(screen.getByRole("button",{name:"Users"}));
+    await screen.findByText("listener@example.test");
+    fireEvent.click(screen.getByRole("button",{name:"Copy user ID for listener@example.test"}));
+    await screen.findByText("User ID copied.");expect(writeText).toHaveBeenCalledWith("listener");
+  });
+  it("offers manual copying when clipboard access is denied",async()=>{
+    Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:vi.fn().mockRejectedValue(new Error("Denied"))}});
+    open();await screen.findByText("Test song");fireEvent.click(screen.getByRole("button",{name:"Users"}));
+    await screen.findByText("listener@example.test");fireEvent.click(screen.getByRole("button",{name:"Copy user ID for listener@example.test"}));
+    await screen.findByText("Could not copy automatically. Select the user ID below and copy it manually.");
+  });
   it("blocks non-admins without loading users",async()=>{m.admin=false;open();expect(await screen.findByText("Admin access required.")).toBeInTheDocument();expect(screen.queryByRole("button",{name:"Users"})).not.toBeInTheDocument();});
   it("saves edited song metadata and lyrics",async()=>{
     open();await screen.findByText("Test song");fireEvent.click(screen.getByRole("button",{name:"Edit"}));
