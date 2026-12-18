@@ -36,3 +36,4 @@ use the editor.
 - Download permission logic lives in canDownload (src/lib/media.ts, tested); chosen downloaders are in song_downloaders. Why: one rule shared by song rows, album and player. Note files are streamed via signed URLs, so download limits are a UI gate, not hard protection.
 
 - Admin UI lives in src/components/AdminPanel.tsx, opened by Waveshare; sensitive Auth operations live in src/lib/admin.functions.ts and verify the authenticated caller with requireAdminRole before using the managed privileged client. Why: separate administration from the player and keep privilege enforcement server-side.
+- Source editing uses authenticated admin server functions and the server-only GitHub connector, restricted to the configured repository and branch with SHA conflict checks and protected-file exclusions. Why: prevent credential exposure and accidental overwrites; saving code is not publishing.

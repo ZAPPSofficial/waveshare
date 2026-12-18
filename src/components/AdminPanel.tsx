@@ -6,8 +6,9 @@ import type { Tables } from "@/integrations/supabase/types";
 import { adminListUsers, adminDeleteUser } from "@/lib/admin.functions";
 import { suspensionUntil, suspensionActive } from "@/lib/admin";
 import { mediaKind } from "@/lib/media";
+import SourceEditor from "./SourceEditor";
 
-type Tab = "songs" | "albums" | "artists" | "users" | "playlists" | "files";
+type Tab = "songs" | "albums" | "artists" | "users" | "playlists" | "files" | "source";
 type Song = Tables<"songs">;
 type Artist = Tables<"artists">;
 type Playlist = Tables<"playlists">;
@@ -36,7 +37,7 @@ export default function AdminPanel({ uid, onChanged }: { uid: string; onChanged:
   const role = useQuery({ queryKey: ["admin-role",uid], queryFn: async () => {
     const r = await supabase.rpc("has_role", { _user_id: uid, _role: "admin" }); check(r); return r.data;
   }});
-  const list = useQuery({ queryKey: ["admin-list", uid, tab, page, search, folder], enabled: role.data === true, queryFn: async (): Promise<Item[]> => {
+   const list = useQuery({ queryKey: ["admin-list", uid, tab, page, search, folder], enabled: role.data === true && tab !== "source", queryFn: async (): Promise<Item[]> => {
     const start = page * 25;
     if (tab === "users") return listUsers({ data: { page: page + 1 } });
     if (tab === "albums") { const r = await supabase.rpc("admin_albums", { search_text: search, page_offset: start }); check(r); return r.data ?? []; }
@@ -73,7 +74,8 @@ export default function AdminPanel({ uid, onChanged }: { uid: string; onChanged:
   if (!role.data) return <div className="note">Admin access required.</div>;
   return <section aria-label="Admin panel">
     <h2>Admin panel</h2><p className="mut">Manage all music and accounts. Deletions are permanent. Admin roles are assigned in Lovable Cloud, not here.</p>
-    <div style={{ display:"flex",flexWrap:"wrap",gap:8,marginBottom:16 }}>{(["songs","albums","artists","users","playlists","files"] as Tab[]).map((t) => <button key={t} className={tab===t?"p":""} onClick={() => { setTab(t);setPage(0);setSearch("");setEditing(null);setMessage(""); }}>{t[0]!.toUpperCase()+t.slice(1)}</button>)}</div>
+    <div style={{ display:"flex",flexWrap:"wrap",gap:8,marginBottom:16 }}>{(["songs","albums","artists","users","playlists","files","source"] as Tab[]).map((t) => <button key={t} className={tab===t?"p":""} onClick={() => { if(tab === "source" && t !== "source" && !window.confirm("Leave the source editor? Any unsaved code changes will be lost.")) return; setTab(t);setPage(0);setSearch("");setEditing(null);setMessage(""); }}>{t === "source" ? "Project source" : t[0]!.toUpperCase()+t.slice(1)}</button>)}</div>
+    {tab === "source" ? <SourceEditor uid={uid} /> : <>
     {message && <div role="status" className="note" style={{marginBottom:12}}>{message}</div>}
     {tab !== "users" && <label>Search {tab}<input aria-label={`Search ${tab}`} value={search} onChange={(e) => { setSearch(e.target.value);setPage(0); }} /></label>}
     {tab === "users" && <p className="mut">All sign-in accounts, including people who haven’t created a display name. Copy an account ID to choose download access.</p>}
@@ -99,6 +101,7 @@ export default function AdminPanel({ uid, onChanged }: { uid: string; onChanged:
         </div>;
       })}
       <p style={{display:"flex",gap:8,alignItems:"center"}}><button disabled={page===0 || list.isFetching} onClick={() => {setPage(page-1);setEditing(null);}}>Previous page</button><span>Page {page+1}</span><button disabled={!list.data?.length || list.isFetching} onClick={() => {setPage(page+1);setEditing(null);}}>Next page</button></p>
+    </>}
     </>}
   </section>;
 }
